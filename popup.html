@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Baixador de Vídeos HTML5</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Baixador de Vídeos</h1>
+      <button id="refreshBtn" class="btn-refresh" type="button" title="Atualizar lista">
+        Atualizar
+      </button>
+    </header>
+
+    <div id="statusBanner" class="banner hidden"></div>
+
+    <section id="videoList" class="video-list"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <p>Nenhum vídeo compatível foi detectado nesta aba.</p>
+      <span>Dê play no vídeo ou recarregue a página e clique em Atualizar.</span>
+    </div>
+
+    <div id="blobNotice" class="notice hidden">
+      Players <code>blob:</code>/MediaSource são suportados quando há uma playlist HLS (<code>.m3u8</code>) sem DRM — se detectada, ela aparece na lista acima como <code>HLS</code>.
+    </div>
+
+    <footer class="footer">
+      Suporta vídeos diretos (<code>.mp4</code>, <code>.webm</code>, <code>.ogg</code>) e HLS (<code>.m3u8</code>) sem DRM, respeitando as políticas dos sites.
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
