@@ -708,14 +708,17 @@ async function handleGetVideos() {
   }
 
   const finalByUrl = new Map();
+  const masterGroups = [];
 
   // 1. Expandir Master Playlists primeiro (têm metadados completos de resolução e bitrate)
   for (const v of rawVideos) {
     if (!v.isHls) continue;
     const info = hlsInspections.get(v.url);
     if (info && info.type === 'master' && info.variants.length > 0) {
+      const groupUrls = [];
       for (const variant of info.variants) {
         if (isRestrictedDomain(variant.url)) continue;
+        groupUrls.push(variant.url);
         finalByUrl.set(variant.url, {
           url: variant.url,
           format: 'HLS',
@@ -738,6 +741,9 @@ async function handleGetVideos() {
           hlsProgress: activeHlsJobs.get(variant.url) || null
         });
       }
+      if (groupUrls.length > 0) {
+        masterGroups.push(groupUrls);
+      }
     }
   }
 
@@ -756,6 +762,18 @@ async function handleGetVideos() {
       if (existing) {
         if (duration && !existing.duration) {
           existing.duration = duration;
+        }
+        if (duration) {
+          for (const groupUrls of masterGroups) {
+            if (groupUrls.includes(v.url)) {
+              for (const siblingUrl of groupUrls) {
+                const sibling = finalByUrl.get(siblingUrl);
+                if (sibling && !sibling.duration) {
+                  sibling.duration = duration;
+                }
+              }
+            }
+          }
         }
         if (encrypted) {
           existing.encrypted = true;
